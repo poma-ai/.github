@@ -51,13 +51,12 @@ pip install poma
 ```
 
 > [!IMPORTANT]  
-> Requires Python 3.10+  
+> Requires Python 3.11+  
 > Requires `POMA_API_KEY` as env variable (sign up for free and get it [here](https://app.poma-ai.com)).
 
-The poma client then offers three endpoints:
-- Use `start_chunk_file()` to start the chunking process.
-- With `get_chunk_result()` you can download the result after it finished processing.
-- And `create_cheatsheets()` is used at retrieval time (locally, no API).  
+Two functions cover the workflow:
+- `PrimeCut().ingest()` uploads a document, waits for the job and returns its chunks and chunksets.
+- `generate_cheatsheets()` is used at retrieval time (locally, no API).  
 
 See [How POMA AI Works](#How-POMA-AI-Works---The-Structural-Chunking-Workflow) for more details in the workflow.
 
@@ -98,6 +97,7 @@ A complete, self-contained implementation that demonstrates the POMA AI workflow
 
 Use your CLI with these ingest and retrieve commands (from inside the examples/poma directory):
 ```bash
+pip install poma python-dotenv
 cd examples/poma
 ```
 **Ingest** a document to create structured *chunks* and *[chunksets](#what-exactly-is-a-chunkset)*, which are stored locally.
@@ -193,9 +193,7 @@ Rather than slicing blindly or extracting structure from messy documents using b
 | (unstructured) |  ----\   |    POMA SDK    |
 |   documents    |  ----/   |  (API client)  |
 +--------+-------+     /    +--------+-------+
-                            start_chunk_file()
-                                    +
-                            get_chunk_result()
+                            PrimeCut().ingest()
                                     |
                                     v
                          (chunks[], chunksets[])
@@ -217,7 +215,7 @@ search/retrieve ----> Retrieve relevant chunksets (context trees)
                            |    POMA SDK    |
                            |    (local)     |
                            +--------+-------+
-                          create_cheatsheets()
+                          generate_cheatsheets()
                                     |
                                     v
                       Use cheatsheet(s) in LLM prompt
@@ -229,7 +227,7 @@ POMA AI converts documents into structurally aware *chunks* and lossless *chunks
 
 You can save the [.poma](https://app.poma-ai.com/poma-extension)-file, which is essentially a `.zip` archive containing all associated assets.
 
-To enable this, set the `download_dir` and/or `filename` parameters when calling `get_chunk_result` (see [examples](https://github.com/poma-ai/.github/tree/main/examples)).
+To enable this, set the `download_dir` and/or `filename` parameters when calling `ingest` (see [examples](https://github.com/poma-ai/.github/tree/main/examples)).
 
 Behavior:
 - If both `download_dir` and `filename` are provided, the file is saved exactly as specified.
@@ -240,10 +238,12 @@ Behavior:
 ### Step 1 - Structural Chunking (Ingestion)
 
 SDK:
-```
-json = client.start_chunk_file(src_path)
-result = client.get_chunk_result(job_id_from_json)
-chunks, chunksets = result["chunks"], result["chunksets"]
+```python
+from poma import PrimeCut
+
+client = PrimeCut()  # reads POMA_API_KEY
+result = client.ingest(src_path)
+chunks, chunksets = result.chunks, result.chunksets
 ```
 
 #### Step 1.1 - Creating Chunks with Depth
@@ -271,7 +271,7 @@ chunks[{'chunk_index': 0, 'content': 'some text', 'depth': 0}, ...]
 
 **Output**: chunksets containing complete contextual paths
 ```
-[{'chunkset_index': 0, 'chunks': [0, 1, 2, 3, 4], 'contents': 'combined chunk texts (to embed)'}, ...]
+[{'chunkset_index': 0, 'chunks': [0, 1, 2, 3, 4], 'to_embed': 'combined chunk texts'}, ...]
 ```
 *Embed these and store them for later retrieval.*
 
@@ -311,7 +311,9 @@ If all chunksets necessary to answer a query originate from the same document on
 
 SDK:
 ```python
-cheatsheets = client.generate_cheatsheets(relevant_chunksets, all_necessary_chunks)
+from poma import generate_cheatsheets
+
+cheatsheets = generate_cheatsheets(relevant_chunksets, all_necessary_chunks)
 ```
  
 > ### What exactly is a Cheatsheet?
