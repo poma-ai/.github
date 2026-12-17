@@ -89,7 +89,7 @@ pip install 'poma[all]'          # All of the above (e.g. to run all examples)
 ```
 
 > [!NOTE]  
-> *The integration examples use OpenAI embeddings. Make sure to set your `OPENAI_API_KEY` as environment variable.*
+> *The integration examples use OpenAI embeddings. Make sure to set your `OPENAI_API_KEY` as environment variable. POMA AI is not tied to OpenAI: any other embedding model works too, hosted or local. Use the same model for indexing and for querying.*
 
 ### Standalone Implementation - [example.py](https://github.com/poma-ai/.github/tree/main/examples/poma/example.py)
 

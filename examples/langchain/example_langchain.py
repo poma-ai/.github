@@ -45,6 +45,7 @@ try:
         doc
     )
     print("\nCreating vector store...")
+    # Any other LangChain embedding model works too; use the same one in all places.
     embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
     vector_store = FAISS.from_documents(documents=chunkset_docs, embedding=embeddings)
     print("Vector store created successfully!")
