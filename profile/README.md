@@ -97,6 +97,7 @@ A complete, self-contained implementation that demonstrates the POMA AI workflow
 
 Use your CLI with these ingest and retrieve commands (from inside the examples/poma directory):
 ```bash
+pip install poma python-dotenv
 cd examples/poma
 ```
 **Ingest** a document to create structured *chunks* and *[chunksets](#what-exactly-is-a-chunkset)*, which are stored locally.
