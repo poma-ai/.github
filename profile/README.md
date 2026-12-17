@@ -52,7 +52,7 @@ pip install poma
 
 > [!IMPORTANT]  
 > Requires Python 3.11+  
-> Requires `POMA_API_KEY` as env variable (sign up for free and get it [here](https://app.poma-ai.com)).
+> Requires `POMA_API_KEY` as env variable (sign up for free and get it [here](https://console.poma-ai.com)).
 
 Two functions cover the workflow:
 - `PrimeCut().ingest()` uploads a document, waits for the job and returns its chunks and chunksets.
@@ -225,7 +225,7 @@ POMA AI converts documents into structurally aware *chunks* and lossless *chunks
 
 ### The POMA File
 
-You can save the [.poma](https://app.poma-ai.com/poma-extension)-file, which is essentially a `.zip` archive containing all associated assets.
+You can save the [.poma](https://console.poma-ai.com/poma-extension)-file, which is essentially a `.zip` archive containing all associated assets.
 
 To enable this, set the `download_dir` and/or `filename` parameters when calling `ingest` (see [examples](https://github.com/poma-ai/.github/tree/main/examples)).
 
