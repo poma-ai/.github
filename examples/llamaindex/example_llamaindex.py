@@ -42,6 +42,7 @@ try:
     parser = PomaChunksetNodeParser(client=client)
     chunkset_nodes = parser._get_nodes_from_documents(docs, True)
     print("\nCreating vector store...")
+    # Any other embedding model that LlamaIndex supports works too.
     embed_model = LangchainEmbedding(LcOpenAIEmbeddings(model="text-embedding-3-large"))
     embed_dimension = len(
         embed_model._langchain_embedding.embed_query("detect vector dimension")
